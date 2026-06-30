@@ -27,73 +27,29 @@ public class SecurityConfig {
     @Autowired
     private JwtFilter jwtFilter;
 
-//    @Bean
-//    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-//        http
-//                .csrf(csrf->csrf.disable())
-//                .authorizeHttpRequests(auth -> auth
-//
-//                        .requestMatchers("/api/auth/**").permitAll()
-//
-//                        .requestMatchers(HttpMethod.GET,"/api/events/**").permitAll()
-//
-//                        .requestMatchers(HttpMethod.POST,"/api/events/**")
-//                        .hasRole("ADMIN")
-//
-//                        .requestMatchers(HttpMethod.PUT,"/api/events/**")
-//                        .hasRole("ADMIN")
-//
-//                        .requestMatchers(HttpMethod.DELETE,"/api/events/**")
-//                        .hasRole("ADMIN")
-//
-//                        .requestMatchers("/api/bookings/**")
-//                        .hasRole("USER")
-//
-//                        .anyRequest().authenticated()
-//                )
-//                .userDetailsService(userDetailsService)
-//                .httpBasic(Customizer.withDefaults())
-//                .formLogin(form -> form.disable());
-//
-//        return http.build();
-//    }
-        @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-            http
-                    .csrf(csrf -> csrf.disable())
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-                    .authorizeHttpRequests(auth -> auth
 
-                            .requestMatchers("/api/auth/**").permitAll()
+        http
+                .cors(cors -> {})
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()
+                        .anyRequest().authenticated()
+                )
 
-                            .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()
+//                .authenticationProvider(authenticationProvider())
 
-                            .requestMatchers(HttpMethod.POST, "/api/events/**")
-                            .hasRole("ADMIN")
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
-                            .requestMatchers(HttpMethod.PUT, "/api/events/**")
-                            .hasRole("ADMIN")
-
-                            .requestMatchers(HttpMethod.DELETE, "/api/events/**")
-                            .hasRole("ADMIN")
-
-                            .requestMatchers("/api/bookings/**")
-                            .hasRole("USER")
-
-                            .anyRequest().authenticated()
-
-                    )
-
-                    .authenticationProvider(authenticationProvider())
-
-                    .addFilterBefore(
-                            jwtFilter,
-                            UsernamePasswordAuthenticationFilter.class
-                    );
-
-            return http.build();
-        }
+        return http.build();
+    }
 
     @Bean
     public AuthenticationManager authenticationManager(
@@ -101,16 +57,6 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
-
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder());
-
-        return provider;
-    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

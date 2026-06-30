@@ -2,6 +2,7 @@ package com.example.EventManagementSystem.controller;
 
 import com.example.EventManagementSystem.entity.Booking;
 import com.example.EventManagementSystem.service.BookingService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class BookingController {
 
 
     @PostMapping("/{userId}/{eventId}")
+    @PreAuthorize("hasRole('USER')")
     public String bookEvent(@PathVariable Long userId,@PathVariable Long eventId) {
 
         return service.bookEvent(userId, eventId);

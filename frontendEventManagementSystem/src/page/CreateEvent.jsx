@@ -174,15 +174,17 @@ const CreateEvent = () => {
 
       const token = localStorage.getItem("token");
 
-await axios.post(
-    "http://localhost:8080/api/events",
-    event,
+      const res = await axios.post(
+       "http://localhost:8080/api/events",
+        event,
     {
         headers: {
             Authorization: `Bearer ${token}`
         }
     }
 );
+
+// alert(res.data);
 
             alert(res.data ? "Event Created Successfully" : "Event Created");
 

@@ -1,6 +1,7 @@
 package com.example.EventManagementSystem.controller;
 
 import com.example.EventManagementSystem.dto.LoginRequest;
+import com.example.EventManagementSystem.dto.LoginResponse;
 import com.example.EventManagementSystem.dto.RegisterRequest;
 import com.example.EventManagementSystem.entity.User;
 import com.example.EventManagementSystem.repository.UserRepository;
@@ -67,30 +68,6 @@ public class AuthController {
         return ResponseEntity.ok("User registered successfully");
     }
 
-
-//    @PostMapping("/login")
-//    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-//
-//        try {
-//            Authentication authentication = authenticationManager.authenticate(
-//                    new UsernamePasswordAuthenticationToken(
-//                            request.getUsername(),
-//                            request.getPassword()
-//                    )
-//            );
-//
-//            SecurityContextHolder.getContext().setAuthentication(authentication);
-//
-//            User user = repo.findByUsername(request.getUsername())
-//                    .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//            return ResponseEntity.ok(user);
-//
-//        } catch (BadCredentialsException e) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//                    .body("Invalid Username or Password");
-//        }
-//    }
 //
 //    @PostMapping("/create-admin")
 //    public ResponseEntity<String> createAdmin() {
@@ -111,37 +88,84 @@ public class AuthController {
 //        return ResponseEntity.ok("Admin Created Successfully");
 //    }
 
+//    @PostMapping("/login")
+//    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+//
+//        try {
+//
+//            authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(
+//                            request.getUsername(),
+//                            request.getPassword()
+//                    )
+//            );
+//
+//            User user = repo.findByUsername(request.getUsername())
+//                    .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//            String token = jwtService.generateToken(user.getUsername());
+
+//            Map<String, Object> response = new HashMap<>();
+//
+//            response.put("token", token);
+//            response.put("id", user.getId());
+//            response.put("username", user.getUsername());
+//            response.put("role", user.getRole());
+
+//            return ResponseEntity.ok(response);
+
+
+//
+//        } catch (BadCredentialsException e) {
+//
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body("Invalid Username or Password");
+//        }
+//    }
+
+
+
+
+//    @PostMapping("/login")
+//    public ResponseEntity<String> login(@RequestBody LoginRequest request) {
+//
+//        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
+//                        request.getUsername(),
+//                        request.getPassword()
+//                )
+//        );
+//
+//                    User user = repo.findByUsername(request.getUsername())
+//                    .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        String token = jwtService.generateToken(user.getUsername());
+//
+//        return ResponseEntity.ok(token);
+//    }
+
+
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
 
-        try {
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
+                        request.getUsername(),
+                        request.getPassword()
+                )
+        );
 
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            request.getUsername(),
-                            request.getPassword()
-                    )
-            );
+        User user = repo.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-            User user = repo.findByUsername(request.getUsername())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
+        String token = jwtService.generateToken(user.getUsername());
 
-            String token = jwtService.generateToken(user.getUsername());
+        LoginResponse response = new LoginResponse(
+                token,
+                user.getId(),
+                user.getUsername(),
+                user.getRole()
+        );
 
-            Map<String, Object> response = new HashMap<>();
-
-            response.put("token", token);
-            response.put("id", user.getId());
-            response.put("username", user.getUsername());
-            response.put("role", user.getRole());
-
-            return ResponseEntity.ok(response);
-
-        } catch (BadCredentialsException e) {
-
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid Username or Password");
-        }
+        return ResponseEntity.ok(response);
     }
 }
 

@@ -22,58 +22,40 @@ const Home = () => {
 
     const bookEvent = async (eventId) => {
 
-    const userId = localStorage.getItem("userId");
+     
 
     try {
 
      const token = localStorage.getItem("token");
+     const userId = localStorage.getItem("userId");
 
-await axios.post(
+const res = await axios.post(
     `http://localhost:8080/api/bookings/${userId}/${eventId}`,
     {},
     {
-        headers:{
-            Authorization:`Bearer ${token}`
+        headers: {
+            Authorization: `Bearer ${token}`
         }
     }
 );
 
-        alert(res.data);
+alert(res.data);
+
+       
 
     } catch (err) {
 
         alert(err.response?.data);
+            // console.log(err);
+    // console.log("Status:", err.response?.status);
+    // console.log("Data:", err.response?.data);
+    // console.log("Message:", err.message);
+
+    // alert(err.message);
 
     }
 };
 
-// const bookEvent = async (eventId) => {
-
-//     const userId = localStorage.getItem("userId");
-//     const token = localStorage.getItem("token");
-
-//     try {
-
-//         const res = await axios.post(
-//             `http://localhost:8080/api/bookings/${userId}/${eventId}`,
-//             {},
-//             {
-//                 headers: {
-//                     Authorization: `Bearer ${token}`
-//                 }
-//             }
-//         );
-
-//         alert(res.data);
-
-//     } catch (err) {
-
-//         console.log(err);
-
-//         alert(err.response?.data || err.message);
-
-//     }
-// };
 
     return (
         <div className="container">

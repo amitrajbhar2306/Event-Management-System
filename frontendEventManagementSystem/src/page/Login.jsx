@@ -29,18 +29,33 @@ const Login = () => {
         formData
       );
 
+
 const response = res.data;
 
 localStorage.setItem("token", response.token);
 localStorage.setItem("userId", response.id);
-localStorage.setItem("role", response.role);
 localStorage.setItem("username", response.username);
+localStorage.setItem("role", response.role);
 
 if (response.role === "ROLE_ADMIN") {
     navigate("/create-event");
 } else {
     navigate("/home");
 }
+ 
+
+// const tokens = res.data;
+
+// localStorage.setItem("token", tokens);
+
+
+// if (tokens.role === "ROLE_ADMIN") {
+//     navigate("/create-event");
+// } else {
+//     navigate("/home");
+// }
+
+
 
     } catch (err) {
       console.log(err);
